@@ -14,8 +14,8 @@
   var STORAGE_KEY = 'kishansathi-demo-v1';
   var UPDATE_EVENT = 'kishansathi:updated';
   var SHORT_CODE = '55555'; // Fictional IVR simulator short code — NOT operational
-  // Flip to true after placing recorded MP3 files inside assets/audio/
-  var HAS_AUDIO_CLIPS = false;
+  // True because natural Nepali MP3 clips are bundled inside assets/audio/
+  var HAS_AUDIO_CLIPS = true;
 
   // Helper to produce YYYY-MM-DD strings relative to today (local browser date)
   function daysAgoIso(daysAgo) {
@@ -84,6 +84,22 @@
       nameNe: 'धान',
       unit: 'kg',
       image: 'assets/images/crop-rice.jpg'
+    },
+    {
+      id: 'carrot',
+      keypad: '7',
+      nameEn: 'Carrot',
+      nameNe: 'गाजर',
+      unit: 'kg',
+      image: 'assets/images/crop-carrot.jpg'
+    },
+    {
+      id: 'chili',
+      keypad: '8',
+      nameEn: 'Green Chili',
+      nameNe: 'हरियो खुर्सानी',
+      unit: 'kg',
+      image: 'assets/images/crop-chili.jpg'
     }
   ];
 
@@ -143,6 +159,18 @@
       note: 'Locally composted demo product for illustrative supply requests.'
     },
     {
+      id: 'sup-potash',
+      name: 'MOP Potash Fertilizer',
+      nameNe: 'पोटास मल',
+      category: 'fertilizer',
+      keypad: '4',
+      supplierName: 'Lumbini Agro Cooperative (Demo)',
+      unit: '50 kg bag',
+      unitPriceNpr: 1850,
+      image: 'assets/images/supply-fertilizer.jpg',
+      note: 'Indicative demo potassium fertilizer bag for prototype requests.'
+    },
+    {
       id: 'sup-seed-tomato',
       name: 'Local Tomato Seeds',
       nameNe: 'गोलभेँडा बीउ',
@@ -165,6 +193,42 @@
       unitPriceNpr: 780,
       image: 'assets/images/supply-seeds.jpg',
       note: 'Fictional demo seed potato sack for prototype exploration.'
+    },
+    {
+      id: 'sup-seed-mustard',
+      name: 'Rayo & Mustard Seed Pack',
+      nameNe: 'रायो र तोरी बीउ',
+      category: 'seeds',
+      keypad: '3',
+      supplierName: 'Nepal Seed House (Demo)',
+      unit: '250 g packet',
+      unitPriceNpr: 240,
+      image: 'assets/images/supply-seeds.jpg',
+      note: 'Leafy green seed pack demo entry for seasonal kitchen gardens.'
+    },
+    {
+      id: 'sup-sprayer',
+      name: 'Manual Knapsack Sprayer',
+      nameNe: 'हाते स्प्रेयर',
+      category: 'tools',
+      keypad: '1',
+      supplierName: 'Butwal Farm Tools Hub (Demo)',
+      unit: '16 L unit',
+      unitPriceNpr: 2200,
+      image: 'assets/images/supply-sprayer.jpg',
+      note: 'Illustrative farm equipment listing — demo request only, no shipping.'
+    },
+    {
+      id: 'sup-drip-kit',
+      name: 'Drip Irrigation Kit',
+      nameNe: 'थोपा सिँचाइ किट',
+      category: 'tools',
+      keypad: '2',
+      supplierName: 'Himal Water & Agro (Demo)',
+      unit: '1 set (demo)',
+      unitPriceNpr: 3500,
+      image: 'assets/images/supply-irrigation.jpg',
+      note: 'Water-saving smallholder tubing kit for illustrative demo requests.'
     }
   ];
 
@@ -191,6 +255,8 @@
       { marketId: 'butwal', cropId: 'cabbage', source: 'Fictional demo sample', history: makePriceHistory([30, 32, 31, 33, 34, 34, 36]) },
       { marketId: 'butwal', cropId: 'cauliflower', source: 'Fictional demo sample', history: makePriceHistory([58, 56, 55, 57, 55, 54, 52]) },
       { marketId: 'butwal', cropId: 'rice', source: 'Fictional demo sample', history: makePriceHistory([62, 62, 63, 62, 62, 62, 62]) },
+      { marketId: 'butwal', cropId: 'carrot', source: 'Fictional demo sample', history: makePriceHistory([54, 55, 56, 55, 57, 58, 60]) },
+      { marketId: 'butwal', cropId: 'chili', source: 'Fictional demo sample', history: makePriceHistory([110, 112, 115, 114, 118, 116, 120]) },
 
       // Tilottama Local Mandi (Demo)
       { marketId: 'tilottama', cropId: 'potato', source: 'Fictional demo sample', history: makePriceHistory([40, 41, 42, 41, 43, 43, 44]) },
@@ -199,6 +265,8 @@
       { marketId: 'tilottama', cropId: 'cabbage', source: 'Fictional demo sample', history: makePriceHistory([32, 32, 32, 33, 32, 32, 32]) },
       { marketId: 'tilottama', cropId: 'cauliflower', source: 'Fictional demo sample', history: makePriceHistory([50, 51, 52, 54, 53, 55, 56]) },
       { marketId: 'tilottama', cropId: 'rice', source: 'Fictional demo sample', history: makePriceHistory([60, 61, 61, 60, 61, 62, 61]) },
+      { marketId: 'tilottama', cropId: 'carrot', source: 'Fictional demo sample', history: makePriceHistory([50, 52, 52, 53, 54, 54, 55]) },
+      { marketId: 'tilottama', cropId: 'chili', source: 'Fictional demo sample', history: makePriceHistory([105, 108, 106, 109, 110, 112, 110]) },
 
       // Kathmandu Valley Hub (Demo)
       { marketId: 'kathmandu', cropId: 'potato', source: 'Fictional demo sample', history: makePriceHistory([52, 53, 54, 54, 55, 54, 56]) },
@@ -206,7 +274,9 @@
       { marketId: 'kathmandu', cropId: 'onion', source: 'Fictional demo sample', history: makePriceHistory([86, 87, 88, 88, 89, 88, 90]) },
       { marketId: 'kathmandu', cropId: 'cabbage', source: 'Fictional demo sample', history: makePriceHistory([42, 41, 41, 40, 40, 40, 40]) },
       { marketId: 'kathmandu', cropId: 'cauliflower', source: 'Fictional demo sample', history: makePriceHistory([65, 66, 68, 67, 69, 68, 70]) },
-      { marketId: 'kathmandu', cropId: 'rice', source: 'Fictional demo sample', history: makePriceHistory([70, 70, 71, 71, 72, 72, 73]) }
+      { marketId: 'kathmandu', cropId: 'rice', source: 'Fictional demo sample', history: makePriceHistory([70, 70, 71, 71, 72, 72, 73]) },
+      { marketId: 'kathmandu', cropId: 'carrot', source: 'Fictional demo sample', history: makePriceHistory([68, 70, 69, 71, 72, 72, 74]) },
+      { marketId: 'kathmandu', cropId: 'chili', source: 'Fictional demo sample', history: makePriceHistory([130, 128, 126, 125, 127, 125, 124]) }
     ];
 
     return {

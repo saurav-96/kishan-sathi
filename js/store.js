@@ -130,6 +130,19 @@
         memoryState = DATA.createSeedState();
         return memoryState;
       }
+      // Backfill newly added catalog supplies & sample marketPrices for returning browsers
+      var existingSupIds = {};
+      parsed.supplies.forEach(function (s) { existingSupIds[s.id] = true; });
+      DATA.SUPPLIES.forEach(function (s) {
+        if (!existingSupIds[s.id]) parsed.supplies.push(s);
+      });
+      var existingPrices = {};
+      parsed.marketPrices.forEach(function (mp) { existingPrices[mp.marketId + ':' + mp.cropId] = true; });
+      var seedFallback = DATA.createSeedState();
+      seedFallback.marketPrices.forEach(function (mp) {
+        if (!existingPrices[mp.marketId + ':' + mp.cropId]) parsed.marketPrices.push(mp);
+      });
+
       memoryState = parsed;
       return memoryState;
     } catch (err) {
