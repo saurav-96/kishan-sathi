@@ -81,8 +81,181 @@
     el.textContent = message;
     container.appendChild(el);
     window.setTimeout(function () {
-      if (el.parentNode) el.parentNode.removeChild(el);
-    }, 3600);
+      el.classList.add('toast-leaving');
+      window.setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 240);
+    }, 3400);
+  }
+
+  // ---------- Motion, Scroll Progress & Scroll-Reveal System ----------
+  // Only disable continuous ambient parallax under reduced-motion; keep tasteful
+  // scroll-based reveals, view fades, progress bar, and hover transitions active.
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealObserver = null;
+  var scrollRafPending = false;
+
+  function markElementRevealed(el) {
+    if (!el || el.classList.contains('is-revealed')) return;
+    el.classList.add('is-revealed');
+    // Clear stagger delay once entrance finishes so hover transitions stay instant
+    window.setTimeout(function () {
+      el.style.transitionDelay = '0ms';
+      el.classList.add('is-reveal-settled');
+    }, 760);
+  }
+
+  function ensureRevealObserver() {
+    if (revealObserver || typeof window.IntersectionObserver !== 'function') {
+      return revealObserver;
+    }
+    revealObserver = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          markElementRevealed(entry.target);
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.01,
+      rootMargin: '0px 0px -16px 0px'
+    });
+    return revealObserver;
+  }
+
+  function tagRevealGroup(container, selector, variant, stepMs) {
+    if (!container) return;
+    var nodes = container.querySelectorAll(selector);
+    nodes.forEach(function (el, idx) {
+      if (!el.hasAttribute('data-reveal')) {
+        el.setAttribute('data-reveal', variant || 'up');
+      }
+      if (!el.classList.contains('is-revealed')) {
+        var delay = Math.min(idx * (stepMs || 65), 340);
+        el.style.transitionDelay = delay + 'ms';
+      }
+    });
+  }
+
+  function refreshScrollReveals(resetView) {
+    var activeView = document.querySelector('.app-view:not([hidden])');
+    if (activeView) {
+      // Tag Home & inner view components for staggered scroll-based reveals
+      tagRevealGroup(activeView, '.cat-card', 'scale', 60);
+      tagRevealGroup(activeView, '.deal-highlight-card, #home-featured-listings .item-card', 'up', 75);
+      tagRevealGroup(activeView, '.section-head-row', 'up', 0);
+      tagRevealGroup(activeView, '.rate-card', 'up', 70);
+      tagRevealGroup(activeView, '.bento-stat-tile', 'scale', 0);
+      tagRevealGroup(activeView, '.bento-info-tile', 'up', 75);
+      tagRevealGroup(activeView, '.bottom-card-ivr', 'left', 0);
+      tagRevealGroup(activeView, '.bottom-card-wide', 'right', 90);
+      tagRevealGroup(activeView, '.filter-bar, .notice-bar, .tab-bar', 'up', 40);
+      tagRevealGroup(activeView, '#marketplace-grid .item-card, #supplies-grid .item-card', 'up', 55);
+      tagRevealGroup(activeView, '#price-cards-grid .price-card', 'up', 55);
+      tagRevealGroup(activeView, '.kpi-card', 'scale', 55);
+      tagRevealGroup(activeView, '.panel, .phone-device', 'up', 70);
+    }
+
+    var footer = document.querySelector('.site-footer');
+    if (footer) {
+      tagRevealGroup(footer, '.footer-grid > div', 'up', 80);
+    }
+
+    var targets = document.querySelectorAll('[data-reveal]');
+    if (typeof window.IntersectionObserver !== 'function') {
+      targets.forEach(function (el) {
+        el.classList.add('is-revealed', 'is-reveal-settled');
+        el.style.transitionDelay = '0ms';
+      });
+      return;
+    }
+
+    var obs = ensureRevealObserver();
+    var vh = window.innerHeight || 800;
+
+    targets.forEach(function (el) {
+      // Only observe elements inside visible views or outside .app-view (e.g. footer)
+      var parentView = el.closest('.app-view');
+      if (parentView && parentView.hidden) return;
+
+      if (resetView && parentView === activeView) {
+        el.classList.remove('is-revealed', 'is-reveal-settled');
+      }
+
+      if (el.classList.contains('is-revealed')) return;
+
+      var rect = el.getBoundingClientRect();
+      // Immediately reveal items already within initial viewport on next animation frame
+      if (rect.top < vh * 0.96 && rect.bottom > 0) {
+        window.requestAnimationFrame(function () {
+          markElementRevealed(el);
+        });
+      } else if (obs) {
+        obs.observe(el);
+      }
+    });
+  }
+
+  function updateScrollDrivenEffects() {
+    scrollRafPending = false;
+    var scrollY = window.scrollY || window.pageYOffset || 0;
+    var docEl = document.documentElement;
+    var maxScroll = Math.max(1, docEl.scrollHeight - window.innerHeight);
+    var progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+    var bar = document.getElementById('scroll-progress');
+    if (bar) {
+      bar.style.transform = 'scaleX(' + progress.toFixed(4) + ')';
+    }
+
+    var header = document.getElementById('site-header');
+    if (header) {
+      header.classList.toggle('is-scrolled', scrollY > 18);
+    }
+
+    var backBtn = document.getElementById('btn-back-to-top');
+    if (backBtn) {
+      backBtn.classList.toggle('is-visible', scrollY > 360);
+    }
+
+    // Subtle GPU-composited parallax on hero leaves & produce image (desktop Home only)
+    if (!prefersReducedMotion && uiState.view === 'home' && window.innerWidth > 960 && scrollY < 720) {
+      var heroMedia = document.querySelector('#view-home .hero-media');
+      if (heroMedia) {
+        heroMedia.style.transform = 'translate3d(0, ' + (scrollY * 0.08).toFixed(1) + 'px, 0)';
+      }
+      var leaves = document.querySelectorAll('#view-home .hero-leaf');
+      leaves.forEach(function (leaf, idx) {
+        var dir = idx % 2 === 0 ? 1 : -1;
+        leaf.style.transform = 'translate3d(' + (scrollY * 0.03 * dir).toFixed(1) + 'px, ' + (scrollY * 0.1).toFixed(1) + 'px, 0)';
+      });
+    } else if (uiState.view === 'home') {
+      var heroMediaReset = document.querySelector('#view-home .hero-media');
+      if (heroMediaReset && scrollY === 0) heroMediaReset.style.transform = '';
+    }
+  }
+
+  function initMotionSystem() {
+    document.documentElement.classList.add('js-motion');
+
+    window.addEventListener('scroll', function () {
+      if (!scrollRafPending) {
+        scrollRafPending = true;
+        window.requestAnimationFrame(updateScrollDrivenEffects);
+      }
+    }, { passive: true });
+
+    var backBtn = document.getElementById('btn-back-to-top');
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+    }
+
+    updateScrollDrivenEffects();
   }
 
   // ---------- Status & Trend Badges ----------
@@ -156,7 +329,14 @@
     document.title = VIEW_TITLES[view] || VIEW_TITLES.home;
 
     document.querySelectorAll('.app-view').forEach(function (sec) {
-      sec.hidden = sec.getAttribute('data-view') !== view;
+      var isTarget = sec.getAttribute('data-view') === view;
+      sec.hidden = !isTarget;
+      sec.classList.remove('view-enter');
+      if (isTarget) {
+        // Trigger clean entrance animation on view transition
+        void sec.offsetWidth;
+        sec.classList.add('view-enter');
+      }
     });
 
     document.querySelectorAll('.nav-link').forEach(function (link) {
@@ -174,8 +354,9 @@
       if (toggle) toggle.setAttribute('aria-expanded', 'false');
     }
 
-    renderCurrentView();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    renderCurrentView(true);
+    updateScrollDrivenEffects();
   }
 
   function renderHeaderSession() {
@@ -984,7 +1165,7 @@
   }
 
   // ---------- Master Render ----------
-  function renderCurrentView() {
+  function renderCurrentView(resetReveals) {
     renderStorageBanner();
     renderHeaderSession();
 
@@ -998,6 +1179,8 @@
       case 'dashboard': renderDashboard(); break;
       case 'admin': renderAdmin(); break;
     }
+
+    refreshScrollReveals(!!resetReveals);
   }
 
   // ---------- Global Event Wiring ----------
@@ -1211,10 +1394,16 @@
     ['filter-search', 'filter-crop', 'filter-locality', 'filter-source', 'filter-sort', 'filter-verified'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
-        el.addEventListener(id === 'filter-search' ? 'input' : 'change', renderMarketplace);
+        el.addEventListener(id === 'filter-search' ? 'input' : 'change', function () {
+          renderMarketplace();
+          refreshScrollReveals(false);
+        });
       }
     });
-    document.getElementById('btn-reset-filters').addEventListener('click', resetMarketplaceFilters);
+    document.getElementById('btn-reset-filters').addEventListener('click', function () {
+      resetMarketplaceFilters();
+      refreshScrollReveals(false);
+    });
 
     // IVR buttons & settings
     document.getElementById('btn-ivr-call').addEventListener('click', function () { IVR.startCall(); });
@@ -1415,6 +1604,7 @@
 
   // ---------- Boot ----------
   document.addEventListener('DOMContentLoaded', function () {
+    initMotionSystem();
     normalizeNavLinks();
     bindEvents();
     var initial = parseCurrentView();

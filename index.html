@@ -68,6 +68,7 @@
         </div>
       </nav>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <!-- Main SPA Views -->
@@ -894,6 +895,14 @@
 
   <!-- Toast Notification Region -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" id="btn-back-to-top" class="back-to-top" aria-label="Scroll back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5"/>
+      <path d="M5 12l7-7 7 7"/>
+    </svg>
+  </button>
 
   <!-- Subtle Prototype Notice Strip (above footer so green header & hero sit flush) -->
   <div class="demo-strip" role="note">

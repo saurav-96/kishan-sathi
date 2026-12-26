@@ -2376,8 +2376,8 @@ p {
 /* ---------- Toast Notifications ---------- */
 .toast-container {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 22px;
+  bottom: 78px;
   z-index: 400;
   display: flex;
   flex-direction: column;
@@ -2408,7 +2408,7 @@ p {
 .site-footer {
   background: var(--bg-footer);
   color: var(--green-deep);
-  padding: 44px 0 22px;
+  padding: 44px 0 38px;
   border-top: 1px solid var(--border-strong);
 }
 .footer-grid {
@@ -2629,12 +2629,475 @@ p {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* ============================================================================
+   Smooth Motion, Scroll-Based Reveals & Tactile Hover Micro-Interactions
+   ============================================================================ */
+
+/* Scroll Progress Bar pinned under sticky header */
+.site-header {
+  transition: background 280ms var(--ease), box-shadow 280ms var(--ease), backdrop-filter 280ms var(--ease);
+}
+.site-header.is-scrolled {
+  background: linear-gradient(90deg, rgba(54, 146, 26, 0.96) 0%, rgba(77, 166, 38, 0.96) 58%, rgba(84, 174, 42, 0.96) 100%);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(17, 63, 14, 0.24);
+}
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #D5F8A3 0%, #FFFFFF 55%, #FDE047 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+/* Smooth SPA View Transition */
+.app-view.view-enter {
+  animation: viewFadeIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
   }
-  *, *::before, *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Hero Load Choreography & Gentle Ambient Float */
+html.js-motion .hero-eyebrow {
+  animation: heroSlideUp 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+html.js-motion .hero-title {
+  animation: heroSlideUp 600ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+html.js-motion .hero-subtitle {
+  animation: heroSlideUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 190ms both;
+}
+html.js-motion .hero-cta-row {
+  animation: heroSlideUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+html.js-motion .hero-note {
+  animation: heroSlideUp 620ms cubic-bezier(0.22, 1, 0.36, 1) 330ms both;
+}
+html.js-motion .hero-produce-img {
+  animation:
+    heroProduceReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both,
+    heroFloat 6.2s ease-in-out 900ms infinite;
+  will-change: transform;
+}
+.hero-media,
+.hero-leaf {
+  transition: transform 140ms linear;
+  will-change: transform;
+}
+.hero-leaf-tl,
+.hero-leaf-bl {
+  transform-origin: left center;
+}
+.hero-leaf-tr,
+.hero-leaf-br {
+  transform-origin: right center;
+}
+
+@keyframes heroSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes heroProduceReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+/* Scroll-Triggered Reveals (scoped with :not(.is-revealed) so hover transforms NEVER conflict) */
+html.js-motion [data-reveal] {
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.js-motion [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+html.js-motion [data-reveal="scale"]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.93);
+}
+html.js-motion [data-reveal="left"]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(-26px, 0, 0);
+}
+html.js-motion [data-reveal="right"]:not(.is-revealed) {
+  opacity: 0;
+  transform: translate3d(26px, 0, 0);
+}
+/* Once settled, switch back to crisp snappy hover timing */
+html.js-motion [data-reveal].is-reveal-settled {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Enhanced Interactive Hover Effects & Sheen Micro-Interactions */
+.brand {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand:hover {
+  transform: translateY(-1px);
+}
+.brand:hover .brand-mark {
+  transform: scale(1.06) rotate(-3deg);
+}
+.brand-mark {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link {
+  position: relative;
+  transition: background 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+.nav-link:hover {
+  transform: translateY(-1px);
+}
+.nav-link:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 220ms ease,
+    border-color 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+.btn span[aria-hidden="true"] {
+  display: inline-block;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn:hover span[aria-hidden="true"] {
+  transform: translateX(4px);
+}
+
+/* Soft Diagonal Light Sheen on Primary Green & Stat Buttons */
+.btn-primary::after,
+.btn-deal-cta::after,
+.bento-stat-tile::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  transition: left 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-primary:hover::after,
+.btn-deal-cta:hover::after,
+.bento-stat-tile:hover::after {
+  left: 145%;
+}
+.btn-primary:hover {
+  box-shadow: 0 10px 24px rgba(69, 157, 25, 0.32);
+}
+
+/* Category Cards Tactile Hover */
+.cat-card {
+  will-change: transform;
+}
+.cat-card:hover {
+  transform: translateY(-7px) scale(1.02);
+  box-shadow: 0 18px 36px rgba(23, 63, 22, 0.16);
+}
+.cat-card:active {
+  transform: translateY(-2px) scale(0.99);
+}
+.cat-thumb {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cat-card:hover .cat-thumb {
+  transform: scale(1.07);
+}
+.cat-badge-hot {
+  z-index: 2;
+  animation: badgePulse 2.8s ease-in-out infinite;
+}
+@keyframes badgePulse {
+  0%, 100% {
+    box-shadow: 0 2px 8px rgba(225, 61, 61, 0.3);
+  }
+  50% {
+    box-shadow: 0 2px 14px rgba(225, 61, 61, 0.55);
+  }
+}
+
+/* Listing, Deal & Rate Cards Elevated Hover */
+.item-card:hover,
+.deal-highlight-card:hover,
+.rate-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 36px rgba(23, 63, 22, 0.13);
+}
+.deal-media img {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.deal-highlight-card:hover .deal-media img {
+  transform: scale(1.06);
+}
+.item-card:hover .item-card-media img,
+.rate-card:hover .rate-card-media img {
+  transform: scale(1.06);
+}
+.item-total-pill {
+  transition: border-color 220ms ease, background 220ms ease;
+}
+.item-card:hover .item-total-pill {
+  border-color: var(--green-primary);
+  background: #FBFEF6;
+}
+
+/* Bento Stat & Info Tiles Hover */
+.bento-stat-tile {
+  position: relative;
+  overflow: hidden;
+}
+.bento-stat-tile:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 18px 36px rgba(68, 152, 26, 0.36);
+}
+.bento-stat-tile:active {
+  transform: translateY(-2px) scale(0.99);
+}
+.bento-tile-icon {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background 240ms ease, color 240ms ease, border-color 240ms ease;
+}
+.bento-info-tile:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(23, 63, 22, 0.12);
+}
+.bento-info-tile:hover .bento-tile-icon {
+  transform: scale(1.1) rotate(-5deg);
+  background: var(--green-primary);
+  color: var(--bg-white);
+  border-color: var(--green-primary);
+}
+
+/* Bottom Asymmetric Bento Hover */
+.bottom-card {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease;
+}
+.bottom-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 34px rgba(23, 63, 22, 0.11);
+}
+.bottom-icon-circle {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease;
+}
+.bottom-card-ivr:hover .bottom-icon-circle {
+  transform: scale(1.08) rotate(-8deg);
+  box-shadow: 0 8px 20px rgba(80, 173, 36, 0.38);
+}
+.basket-promo-img {
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bottom-card-wide:hover .basket-promo-img {
+  transform: scale(1.04);
+}
+
+/* Inner Views Interactive Polish: Price Cards, KPI, Rows, Tables, Keypad */
+.price-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(23, 63, 22, 0.11);
+}
+.kpi-card {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+}
+.kpi-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--green-primary);
+  box-shadow: var(--shadow-sm);
+}
+.dash-row,
+.profile-chip {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+}
+.dash-row:hover,
+.profile-chip:hover {
+  transform: translateX(3px);
+  box-shadow: var(--shadow-xs);
+}
+.data-table tbody tr {
+  transition: background 180ms ease;
+}
+.data-table tbody tr:hover {
+  background: #F4FBE6;
+}
+.tab-btn {
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+.tab-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-xs);
+}
+.tab-btn:active {
+  transform: scale(0.97);
+}
+
+/* Tactile 3D Feature-Phone Keypad Buttons */
+.kp-btn {
+  box-shadow: 0 3px 0 #132313;
+  transition: background 140ms ease, transform 90ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 90ms ease;
+}
+.kp-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #132313;
+}
+.kp-btn:active,
+.kp-btn.is-pressed {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 1px 0 #132313;
+}
+
+/* Listing Form Panel, Modal & Toast Animations */
+.panel-highlight:not([hidden]) {
+  animation: panelDropIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes panelDropIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.modal-backdrop:not([hidden]) {
+  animation: backdropFadeIn 220ms ease both;
+}
+.modal-backdrop:not([hidden]) .modal-card {
+  animation: modalPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.toast {
+  transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toast.toast-leaving {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0);
+}
+
+/* Floating Back-to-Top Pill */
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 250;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  background: var(--green-primary);
+  color: var(--bg-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(23, 63, 22, 0.24);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 14px, 0) scale(0.88);
+  transition:
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.back-to-top:hover {
+  background: var(--green-primary-hover);
+  transform: translate3d(0, -3px, 0) scale(1.06);
+  box-shadow: 0 14px 30px rgba(23, 63, 22, 0.32);
+}
+.back-to-top:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep subtle user-requested fade reveals, progress bar & hover transitions,
+     while stopping continuous ambient loops and large travel distances */
+  html.js-motion .hero-produce-img {
+    animation: heroProduceReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+  }
+  .cat-badge-hot {
+    animation: none;
+  }
+  html.js-motion [data-reveal]:not(.is-revealed),
+  html.js-motion [data-reveal="scale"]:not(.is-revealed),
+  html.js-motion [data-reveal="left"]:not(.is-revealed),
+  html.js-motion [data-reveal="right"]:not(.is-revealed) {
+    transform: translate3d(0, 12px, 0);
   }
 }
